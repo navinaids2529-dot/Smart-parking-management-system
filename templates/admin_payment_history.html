@@ -1,0 +1,351 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment History | Smart Parking Admin</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #081426;
+            color: #f8fafc;
+            font-family: "Times New Roman", serif;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #14263e, #193653);
+            border: 1px solid #263e59;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        }
+
+        .header-label {
+            color: #38bdf8;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: #f8fafc;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 17px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin: 25px 0 35px;
+        }
+
+        .box {
+            background: #14263e;
+            padding: 25px;
+            border: 1px solid #263e59;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .box:hover {
+            transform: translateY(-4px);
+            border-color: #38bdf8;
+        }
+
+        .box h3 {
+            color: #cbd5e1;
+            font-size: 17px;
+            margin-bottom: 14px;
+        }
+
+        .box h2 {
+            color: #38bdf8;
+            font-size: 30px;
+            overflow-wrap: anywhere;
+        }
+
+        .table-section {
+            background: #14263e;
+            padding: 25px;
+            border: 1px solid #263e59;
+            border-radius: 14px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.2);
+        }
+
+        .section-title {
+            color: #38bdf8;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 16px 13px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+            font-size: 15px;
+        }
+
+        th {
+            background: #075985;
+            color: #ffffff;
+            font-size: 16px;
+        }
+
+        td {
+            color: #e2e8f0;
+        }
+
+        tbody tr {
+            transition: 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #1e3a56;
+        }
+
+        td:first-child {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        .vehicle-number {
+            color: #7dd3fc;
+            font-weight: bold;
+        }
+
+        .paid {
+            display: inline-block;
+            background: #14532d;
+            color: #86efac;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .pending {
+            display: inline-block;
+            background: #713f12;
+            color: #fde68a;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #cbd5e1;
+            padding: 35px;
+            font-size: 17px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 13px 23px;
+            background: #38bdf8;
+            color: #081426;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .box {
+                padding: 20px;
+            }
+
+            .table-section {
+                padding: 15px;
+            }
+
+            th, td {
+                padding: 13px 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <p class="header-label">ADMIN MANAGEMENT</p>
+
+        <h1>PAYMENT HISTORY</h1>
+
+        <p class="subtitle">
+            Monitor all customer payment transactions
+        </p>
+
+    </div>
+
+    <!-- PAYMENT SUMMARY -->
+
+    <div class="summary">
+
+        <div class="box">
+            <h3>Total Records</h3>
+            <h2>{{ total_payments }}</h2>
+        </div>
+
+        <div class="box">
+            <h3>Total Paid</h3>
+            <h2>₹{{ "%.2f"|format(total_paid) }}</h2>
+        </div>
+
+        <div class="box">
+            <h3>Pending Verification</h3>
+            <h2>{{ pending_count }}</h2>
+        </div>
+
+    </div>
+
+    <!-- PAYMENT TABLE -->
+
+    <div class="table-section">
+
+        <h2 class="section-title">
+            Payment Transaction Records
+        </h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Vehicle Number</th>
+                        <th>Amount</th>
+                        <th>Payment Mode</th>
+                        <th>Status</th>
+                        <th>Payment Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for payment in payments %}
+
+                    <tr>
+
+                        <td>{{ payment['id'] }}</td>
+
+                        <td class="vehicle-number">
+                            {{ payment['vehicle_number'] }}
+                        </td>
+
+                        <td>
+                            ₹{{ "%.2f"|format(payment['amount']|float) }}
+                        </td>
+
+                        <td>
+                            {{ payment['payment_mode'] }}
+                        </td>
+
+                        <td>
+
+                            {% if payment['payment_status'] == 'PAID' %}
+
+                                <span class="paid">PAID</span>
+
+                            {% else %}
+
+                                <span class="pending">
+                                    {{ payment['payment_status'] }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ payment['payment_time'] }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No payment records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="back">
+        ← Back to Admin Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

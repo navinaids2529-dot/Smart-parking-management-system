@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Parking System | Home</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Times New Roman", serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #081426;
+            color: #f8fafc;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 15px 20px;
+        }
+
+        header h1 {
+            color: #38bdf8;
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            font-size: 18px;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .portal {
+            background: #14263e;
+            border: 1px solid #263e59;
+            border-radius: 18px;
+            padding: 35px 30px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            transition: 0.3s;
+        }
+
+        .portal:hover {
+            transform: translateY(-5px);
+            border-color: #38bdf8;
+        }
+
+        .portal-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .portal h2 {
+            color: #38bdf8;
+            font-size: 29px;
+            margin-bottom: 12px;
+        }
+
+        .portal-description {
+            color: #cbd5e1;
+            font-size: 17px;
+            margin-bottom: 25px;
+        }
+
+        .feature-list {
+            list-style: none;
+            text-align: left;
+            max-width: 270px;
+            margin: 0 auto 28px;
+        }
+
+        .feature-list li {
+            padding: 9px 5px;
+            color: #f8fafc;
+            font-size: 17px;
+            border-bottom: 1px solid #263e59;
+        }
+
+        .feature-list li::before {
+            content: "✓";
+            color: #38bdf8;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 12px 25px;
+            margin: 6px;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .primary-btn {
+            background: #38bdf8;
+            color: #081426;
+        }
+
+        .primary-btn:hover {
+            background: #0ea5e9;
+        }
+
+        .secondary-btn {
+            background: transparent;
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+        }
+
+        .secondary-btn:hover {
+            background: #263e59;
+        }
+
+        .admin-portal {
+            border-top: 4px solid #38bdf8;
+        }
+
+        .user-portal {
+            border-top: 4px solid #0ea5e9;
+        }
+
+        .message {
+            text-align: center;
+            color: #38bdf8;
+            font-size: 18px;
+            margin: 12px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        @media (max-width: 750px) {
+            header h1 {
+                font-size: 29px;
+            }
+
+            .main-container {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+
+            .portal {
+                padding: 28px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🅿 SMART PARKING SYSTEM</h1>
+        <p>Smart • Secure • Efficient Parking Management</p>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <main class="main-container">
+
+        <!-- USER PORTAL -->
+        <section class="portal user-portal">
+
+            <div class="portal-icon">👤</div>
+
+            <h2>USER PORTAL</h2>
+
+            <p class="portal-description">
+                Access your personal parking services
+            </p>
+
+            <ul class="feature-list">
+                <li>Vehicle Entry</li>
+                <li>Vehicle Exit</li>
+                <li>Online Payment</li>
+                <li>Payment Receipts</li>
+                <li>Feedback</li>
+                <li>Parking Reports</li>
+            </ul>
+
+            <a href="{{ url_for('login') }}"
+               class="btn primary-btn">
+                User Login
+            </a>
+
+            <a href="{{ url_for('register') }}"
+               class="btn secondary-btn">
+                Register
+            </a>
+
+        </section>
+
+
+        <!-- ADMIN PORTAL -->
+        <section class="portal admin-portal">
+
+            <div class="portal-icon">🛡️</div>
+
+            <h2>ADMIN PORTAL</h2>
+
+            <p class="portal-description">
+                Manage and monitor the parking system
+            </p>
+
+            <ul class="feature-list">
+                <li>Vehicle Search History</li>
+                <li>Payment Management</li>
+                <li>Login History</li>
+                <li>Reports & PDF Export</li>
+                <li>Charts & Analytics</li>
+                <li>Feedback Management</li>
+            </ul>
+
+            <a href="{{ url_for('admin_login') }}"
+               class="btn primary-btn">
+                Admin Login
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer>
+        © 2026 Smart Parking System. All Rights Reserved.
+    </footer>
+
+    <script src="{{ url_for('static', filename='voice.js') }}"></script>
+
+</body>
+</html>

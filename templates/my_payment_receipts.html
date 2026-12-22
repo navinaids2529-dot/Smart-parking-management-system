@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Payment Receipts | Smart Parking</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Times New Roman", serif;
+            background: #081426;
+            color: #f8fafc;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #38bdf8;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            color: #7dd3fc;
+            transform: translateX(-3px);
+        }
+
+        .header {
+            background: #14263e;
+            border: 1px solid #263e59;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #38bdf8;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 17px;
+        }
+
+        .receipt-card {
+            background: #14263e;
+            padding: 25px;
+            margin-bottom: 22px;
+            border-radius: 14px;
+            border: 1px solid #263e59;
+            border-left: 4px solid #38bdf8;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .receipt-card:hover {
+            border-color: #38bdf8;
+            transform: translateY(-3px);
+        }
+
+        .receipt-card h3 {
+            color: #38bdf8;
+            font-size: 22px;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin: 20px 0;
+        }
+
+        .details p {
+            margin: 0;
+            color: #cbd5e1;
+            font-size: 16px;
+            overflow-wrap: anywhere;
+            line-height: 1.5;
+        }
+
+        .details strong {
+            color: #f8fafc;
+        }
+
+        .paid {
+            display: inline-block;
+            color: #4ade80;
+            background: rgba(74, 222, 128, 0.12);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .download {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #38bdf8;
+            color: #081426;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .download:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        .empty {
+            text-align: center;
+            background: #14263e;
+            padding: 40px 20px;
+            border-radius: 14px;
+            border: 1px solid #263e59;
+        }
+
+        .empty h3 {
+            color: #38bdf8;
+            font-size: 23px;
+            margin-bottom: 12px;
+        }
+
+        .empty p {
+            color: #cbd5e1;
+            font-size: 16px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .header {
+                padding: 22px 15px;
+            }
+
+            h2 {
+                font-size: 25px;
+            }
+
+            .receipt-card {
+                padding: 20px 15px;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .download {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{{ url_for('dashboard') }}" class="back">
+        ← Back to Dashboard
+    </a>
+
+    <div class="header">
+        <h2>MY PAYMENT RECEIPTS</h2>
+        <p class="subtitle">
+            View and download your verified parking payment receipts.
+        </p>
+    </div>
+
+    {% if receipts %}
+
+        {% for receipt in receipts %}
+
+        <div class="receipt-card">
+
+            <h3>
+                Receipt ID: SP-{{ "%06d"|format(receipt['id']) }}
+            </h3>
+
+            <div class="details">
+
+                <p>
+                    <strong>Vehicle Number:</strong>
+                    {{ receipt['vehicle_number'] }}
+                </p>
+
+                <p>
+                    <strong>Payment Mode:</strong>
+                    {{ receipt['payment_mode'] }}
+                </p>
+
+                <p>
+                    <strong>Payment Date:</strong>
+                    {{ receipt['payment_time'] }}
+                </p>
+
+                <p>
+                    <strong>Payment Status:</strong>
+                    <span class="paid">
+                        {{ receipt['payment_status'] }}
+                    </span>
+                </p>
+
+                <p>
+                    <strong>Total Amount:</strong>
+                    ₹{{ "%.2f"|format(receipt['amount']|float) }}
+                </p>
+
+            </div>
+
+            <a class="download"
+               href="{{ url_for('download_payment_receipt', payment_id=receipt['id']) }}">
+                Download PDF Receipt
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No Payment Receipts Found</h3>
+            <p>Verified payments will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

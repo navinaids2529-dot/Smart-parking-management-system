@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Vehicle Exit | Smart Parking</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Times New Roman", serif;
+        }
+
+        body {
+            background: #081426;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .card {
+            background: #14263e;
+            width: 100%;
+            max-width: 460px;
+            padding: 38px;
+            border-radius: 15px;
+            border: 1px solid #29415e;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+
+        .icon {
+            width: 75px;
+            height: 75px;
+            background: #203c59;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            margin: 0 auto 18px;
+        }
+
+        h2 {
+            color: #38bdf8;
+            text-align: center;
+            font-size: 29px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            color: #e2e8f0;
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            background: #081426;
+            color: white;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            font-size: 17px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56,189,248,0.15);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #38bdf8;
+            color: #081426;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        .message {
+            background: #203c59;
+            color: #fbbf24;
+            border-left: 4px solid #fbbf24;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #38bdf8;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            color: #7dd3fc;
+            text-decoration: underline;
+        }
+
+        .footer-text {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 500px) {
+            .card {
+                padding: 27px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+
+        <div class="icon">🚘</div>
+
+        <h2>Vehicle Exit</h2>
+
+        <p class="subtitle">
+            Complete your parking exit process
+        </p>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Vehicle Exit Form -->
+        <form method="POST">
+
+            <label for="vehicle_number">
+                Vehicle Registration Number
+            </label>
+
+            <input
+                type="text"
+                id="vehicle_number"
+                name="vehicle_number"
+                placeholder="Enter Vehicle Number"
+                required
+            >
+
+            <button type="submit" class="submit-btn">
+                SEARCH & EXIT VEHICLE
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('dashboard') }}" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+        <p class="footer-text">
+            Smart Parking System | Secure Vehicle Management
+        </p>
+
+    </div>
+
+    <!-- Smart Parking Voice System -->
+    <script src="{{ url_for('static', filename='voice.js') }}"></script>
+
+</body>
+</html>

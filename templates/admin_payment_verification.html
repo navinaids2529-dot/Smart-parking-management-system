@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment Verification | Smart Parking Admin</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #081426;
+            color: #f8fafc;
+            font-family: "Times New Roman", serif;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #14263e, #193653);
+            border: 1px solid #263e59;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        }
+
+        .header-label {
+            color: #38bdf8;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: #f8fafc;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 17px;
+        }
+
+        .message {
+            background: #164e63;
+            color: #a5f3fc;
+            border: 1px solid #0e7490;
+            padding: 15px;
+            margin-bottom: 22px;
+            border-radius: 9px;
+            font-size: 16px;
+        }
+
+        .section-title {
+            color: #38bdf8;
+            font-size: 22px;
+            margin-bottom: 18px;
+        }
+
+        .payment {
+            background: #14263e;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid #263e59;
+            border-radius: 14px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .payment:hover {
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+        }
+
+        .payment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 15px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .payment-header h3 {
+            color: #38bdf8;
+            font-size: 21px;
+        }
+
+        .status {
+            display: inline-block;
+            background: #713f12;
+            color: #fde68a;
+            padding: 7px 13px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .detail-box {
+            background: #1e3a56;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+        }
+
+        .detail-box strong {
+            display: block;
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .detail-box span {
+            color: #f8fafc;
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .amount {
+            color: #7dd3fc !important;
+            font-size: 20px !important;
+            font-weight: bold;
+        }
+
+        .verify-form {
+            margin-top: 22px;
+        }
+
+        button {
+            background: #22c55e;
+            color: #081426;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #16a34a;
+            transform: translateY(-2px);
+        }
+
+        .warning {
+            background: #451a1a;
+            color: #fecaca;
+            border: 1px solid #7f1d1d;
+            padding: 16px;
+            border-radius: 9px;
+            margin-top: 20px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .empty {
+            background: #14263e;
+            border: 1px solid #263e59;
+            padding: 40px 20px;
+            border-radius: 14px;
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 18px;
+        }
+
+        .empty h3 {
+            color: #38bdf8;
+            font-size: 23px;
+            margin-bottom: 12px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 13px 22px;
+            background: #38bdf8;
+            color: #081426;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .payment {
+                padding: 18px;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <p class="header-label">ADMIN MANAGEMENT</p>
+
+        <h1>PAYMENT VERIFICATION</h1>
+
+        <p class="subtitle">
+            Review and verify customer payment records
+        </p>
+
+    </div>
+
+    {% if message %}
+        <div class="message">
+            {{ message }}
+        </div>
+    {% endif %}
+
+    {% if payments %}
+
+        <h2 class="section-title">Payment Records</h2>
+
+        {% for payment in payments %}
+
+            <div class="payment">
+
+                <div class="payment-header">
+
+                    <h3>
+                        Payment #{{ payment['id'] }}
+                    </h3>
+
+                    <span class="status">
+                        {{ payment['payment_status'] }}
+                    </span>
+
+                </div>
+
+                <div class="details">
+
+                    <div class="detail-box">
+                        <strong>Vehicle Number</strong>
+                        <span>{{ payment['vehicle_number'] }}</span>
+                    </div>
+
+                    <div class="detail-box">
+                        <strong>Customer ID</strong>
+                        <span>
+                            {{ payment['user_id'] if payment['user_id'] is not none else 'Legacy Record' }}
+                        </span>
+                    </div>
+
+                    <div class="detail-box">
+                        <strong>Amount</strong>
+                        <span class="amount">
+                            ₹{{ payment['amount'] }}
+                        </span>
+                    </div>
+
+                    <div class="detail-box">
+                        <strong>Payment Mode</strong>
+                        <span>{{ payment['payment_mode'] }}</span>
+                    </div>
+
+                    <div class="detail-box">
+                        <strong>Payment Time</strong>
+                        <span>{{ payment['payment_time'] }}</span>
+                    </div>
+
+                </div>
+
+                {% if payment['user_id'] is not none %}
+
+                    <form method="POST" class="verify-form">
+
+                        <input
+                            type="hidden"
+                            name="payment_id"
+                            value="{{ payment['id'] }}"
+                        >
+
+                        <button type="submit">
+                            ✓ VERIFY & MARK AS PAID
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <div class="warning">
+                        <strong>Manual Verification Required</strong><br>
+                        This is an old payment record without Customer ID.
+                        Manual verification is required.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+
+            <h3>No Pending Payments</h3>
+
+            <p>
+                There are currently no pending payments available for verification.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('admin_dashboard') }}" class="back">
+        ← Back to Admin Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

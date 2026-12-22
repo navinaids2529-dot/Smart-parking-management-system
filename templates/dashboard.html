@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Dashboard | Smart Parking</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Times New Roman", serif;
+        }
+
+        body {
+            background: #081426;
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            background: #14263e;
+            border-bottom: 1px solid #263e59;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            color: #38bdf8;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #f8fafc;
+            padding: 9px 16px;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: #38bdf8;
+            color: #081426;
+            border-color: #38bdf8;
+        }
+
+        .logout-btn {
+            background: #dc2626;
+            border-color: #dc2626 !important;
+        }
+
+        .logout-btn:hover {
+            background: #b91c1c !important;
+            color: white !important;
+        }
+
+        /* MAIN CONTAINER */
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 35px 20px;
+        }
+
+        .message {
+            background: #14263e;
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 17px;
+        }
+
+        /* WELCOME SECTION */
+
+        .welcome-section {
+            background: linear-gradient(135deg, #14263e, #1e3a5f);
+            border: 1px solid #334155;
+            border-radius: 15px;
+            padding: 35px;
+            margin-bottom: 30px;
+        }
+
+        .welcome-section h1 {
+            color: #38bdf8;
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .welcome-section p {
+            color: #cbd5e1;
+            font-size: 18px;
+        }
+
+        /* PORTAL SECTION */
+
+        .section-heading {
+            color: #38bdf8;
+            font-size: 25px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .dashboard-card {
+            background: #14263e;
+            border: 1px solid #263e59;
+            border-radius: 13px;
+            padding: 27px 22px;
+            text-align: center;
+            transition: 0.3s;
+            min-height: 210px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            border-color: #38bdf8;
+            box-shadow: 0 8px 20px rgba(56,189,248,0.12);
+        }
+
+        .card-icon {
+            font-size: 38px;
+            margin-bottom: 13px;
+        }
+
+        .dashboard-card h3 {
+            color: #38bdf8;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-card p {
+            color: #cbd5e1;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .card-btn {
+            display: inline-block;
+            background: #38bdf8;
+            color: #081426;
+            text-decoration: none;
+            padding: 10px 22px;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .card-btn:hover {
+            background: #0ea5e9;
+        }
+
+        /* FOOTER */
+
+        footer {
+            margin-top: 45px;
+            padding: 22px;
+            text-align: center;
+            background: #14263e;
+            border-top: 1px solid #263e59;
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-section {
+                padding: 25px 20px;
+            }
+
+            .welcome-section h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            🅿 SMART PARKING
+        </div>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('admin_login') }}">
+                Switch Portal
+            </a>
+
+            <a href="{{ url_for('logout') }}"
+               class="logout-btn">
+                Logout
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="container">
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+
+        <!-- WELCOME SECTION -->
+
+        <section class="welcome-section">
+
+            <h1>
+                Welcome, {{ session['username'] }}!
+            </h1>
+
+            <p>
+                Welcome to your Smart Parking User Portal.
+                Manage your parking activities easily from one place.
+            </p>
+
+        </section>
+
+
+        <!-- USER FEATURES -->
+
+        <h2 class="section-heading">
+            User Portal Services
+        </h2>
+
+        <div class="dashboard-grid">
+
+            <!-- VEHICLE ENTRY -->
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">🚗</div>
+
+                <h3>Vehicle Entry</h3>
+
+                <p>
+                    Register your vehicle and start your parking session.
+                </p>
+
+                <a href="{{ url_for('vehicle_entry') }}"
+                   class="card-btn">
+                    Open
+                </a>
+
+            </div>
+
+
+            <!-- VEHICLE EXIT -->
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">🚘</div>
+
+                <h3>Vehicle Exit</h3>
+
+                <p>
+                    View your parking details and complete vehicle exit.
+                </p>
+
+                <a href="{{ url_for('vehicle_exit') }}"
+                   class="card-btn">
+                    Open
+                </a>
+
+            </div>
+
+
+            <!-- PAYMENT -->
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">💳</div>
+
+                <h3>Payment</h3>
+
+                <p>
+                    View pending parking charges and complete payments.
+                </p>
+
+                <a href="{{ url_for('payment') }}"
+                   class="card-btn">
+                    Open
+                </a>
+
+            </div>
+
+
+            <!-- RECEIPTS -->
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">🧾</div>
+
+                <h3>My Payment Receipts</h3>
+
+                <p>
+                    View your payment history and download receipts.
+                </p>
+
+                <a href="{{ url_for('my_payment_receipts') }}"
+                   class="card-btn">
+                    Open
+                </a>
+
+            </div>
+
+
+            <!-- FEEDBACK -->
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">⭐</div>
+
+                <h3>Feedback</h3>
+
+                <p>
+                    Share your experience and provide valuable feedback.
+                </p>
+
+                <a href="{{ url_for('feedback') }}"
+                   class="card-btn">
+                    Open
+                </a>
+
+            </div>
+
+
+            <!-- REPORTS -->
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">📊</div>
+
+                <h3>My Reports</h3>
+
+                <p>
+                    View your vehicle parking and payment reports.
+                </p>
+
+                <a href="{{ url_for('user_reports') }}"
+                   class="card-btn">
+                    Open
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+        © 2026 Smart Parking System. All Rights Reserved.
+    </footer>
+
+
+    <!-- VOICE NOTIFICATION -->
+
+    <script src="{{ url_for('static', filename='voice.js') }}"></script>
+
+</body>
+</html>

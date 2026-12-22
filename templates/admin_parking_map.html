@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Parking Map | Smart Parking Admin</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #081426;
+            color: #f8fafc;
+            font-family: "Times New Roman", serif;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #14263e, #193653);
+            border: 1px solid #263e59;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        }
+
+        .header-label {
+            color: #38bdf8;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: #f8fafc;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 17px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin: 25px 0 30px;
+        }
+
+        .box {
+            background: #14263e;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #263e59;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .box:hover {
+            transform: translateY(-4px);
+            border-color: #38bdf8;
+        }
+
+        .box h3 {
+            color: #cbd5e1;
+            font-size: 17px;
+            margin-bottom: 14px;
+        }
+
+        .box p {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .green {
+            color: #4ade80;
+        }
+
+        .red {
+            color: #f87171;
+        }
+
+        .blue {
+            color: #38bdf8;
+        }
+
+        .section-title {
+            color: #38bdf8;
+            font-size: 24px;
+            margin-bottom: 18px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .legend span {
+            padding: 10px 16px;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .available {
+            background: #14532d;
+            color: #bbf7d0;
+            border: 1px solid #22c55e;
+        }
+
+        .occupied {
+            background: #7f1d1d;
+            color: #fecaca;
+            border: 1px solid #ef4444;
+        }
+
+        .map-container {
+            background: #14263e;
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #263e59;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.2);
+        }
+
+        .map {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+            gap: 18px;
+        }
+
+        .slot {
+            padding: 22px 12px;
+            border-radius: 12px;
+            text-align: center;
+            min-height: 165px;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-wrap: anywhere;
+        }
+
+        .slot:hover {
+            transform: translateY(-4px);
+        }
+
+        .slot.available-slot {
+            background: #123c2a;
+            border: 2px solid #22c55e;
+        }
+
+        .slot.occupied-slot {
+            background: #4c1d24;
+            border: 2px solid #ef4444;
+        }
+
+        .slot h3 {
+            color: #ffffff;
+            margin: 5px 0 14px;
+            font-size: 23px;
+        }
+
+        .slot p {
+            margin: 7px 0;
+            font-size: 15px;
+            color: #f8fafc;
+        }
+
+        .slot-status {
+            font-size: 14px !important;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .available-slot .slot-status {
+            color: #86efac;
+        }
+
+        .occupied-slot .slot-status {
+            color: #fca5a5;
+        }
+
+        .slot-type {
+            color: #cbd5e1 !important;
+        }
+
+        .empty {
+            background: #1e3a56;
+            padding: 35px 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 17px;
+            grid-column: 1 / -1;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 13px 23px;
+            background: #38bdf8;
+            color: #081426;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .map-container {
+                padding: 15px;
+            }
+
+            .map {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .slot {
+                min-height: 145px;
+                padding: 15px 8px;
+            }
+
+            .slot h3 {
+                font-size: 19px;
+            }
+
+            .slot p {
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .map {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <p class="header-label">ADMIN MANAGEMENT</p>
+
+        <h1>SMART PARKING MAP</h1>
+
+        <p class="subtitle">
+            Real-time Parking Slot Availability Overview
+        </p>
+
+    </div>
+
+    <!-- PARKING SUMMARY -->
+
+    <div class="summary">
+
+        <div class="box">
+            <h3>Total Slots</h3>
+            <p class="blue">{{ total_slots }}</p>
+        </div>
+
+        <div class="box">
+            <h3>Occupied Slots</h3>
+            <p class="red">{{ occupied_slots }}</p>
+        </div>
+
+        <div class="box">
+            <h3>Available Slots</h3>
+            <p class="green">{{ available_slots }}</p>
+        </div>
+
+    </div>
+
+    <!-- PARKING LEGEND -->
+
+    <h2 class="section-title">Parking Status Guide</h2>
+
+    <div class="legend">
+
+        <span class="available">
+            ● GREEN - AVAILABLE
+        </span>
+
+        <span class="occupied">
+            ● RED - OCCUPIED
+        </span>
+
+    </div>
+
+    <!-- PARKING MAP -->
+
+    <div class="map-container">
+
+        <h2 class="section-title">
+            Parking Slot Layout
+        </h2>
+
+        <div class="map">
+
+            {% for slot in parking_map %}
+
+                {% if slot["current_status"] == "Occupied" %}
+
+                    <div class="slot occupied-slot">
+
+                        <h3>{{ slot["slot_number"] }}</h3>
+
+                        <p class="slot-status">
+                            ● OCCUPIED
+                        </p>
+
+                        <p>
+                            {{ slot["vehicle_number"] or "-" }}
+                        </p>
+
+                        <p class="slot-type">
+                            {{ slot["vehicle_type"] or "-" }}
+                        </p>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="slot available-slot">
+
+                        <h3>{{ slot["slot_number"] }}</h3>
+
+                        <p class="slot-status">
+                            ● AVAILABLE
+                        </p>
+
+                        <p class="slot-type">
+                            {{ slot["vehicle_type"] or "-" }}
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            {% else %}
+
+                <div class="empty">
+                    No parking slots available.
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="back">
+        ← Back to Admin Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

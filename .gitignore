@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+
+parking.db
+*.db
+backups/
+
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+.DS_Store
+*.log
+instance/
+uploads/

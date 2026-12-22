@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Charts & Analytics | Smart Parking</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #081426;
+            color: #f8fafc;
+            font-family: "Times New Roman", serif;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        /* HEADER */
+
+        .header {
+            background: linear-gradient(135deg, #14263e, #193653);
+            border: 1px solid #263e59;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .header-label {
+            color: #38bdf8;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: #f8fafc;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 17px;
+            line-height: 1.5;
+        }
+
+        /* SUMMARY */
+
+        .section-title {
+            color: #38bdf8;
+            font-size: 23px;
+            margin-bottom: 18px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin: 25px 0 35px;
+        }
+
+        .card {
+            background: #14263e;
+            padding: 25px;
+            border-radius: 13px;
+            border: 1px solid #263e59;
+            min-height: 145px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: #38bdf8;
+        }
+
+        .card h3 {
+            color: #cbd5e1;
+            font-size: 17px;
+            margin-bottom: 18px;
+        }
+
+        .value {
+            color: #38bdf8;
+            font-size: 30px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .pending-value {
+            color: #fbbf24;
+        }
+
+        .card p {
+            color: #94a3b8;
+            font-size: 15px;
+            margin-top: 10px;
+        }
+
+        /* CHARTS */
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .chart-card {
+            background: #14263e;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #263e59;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+            transition: 0.3s;
+            min-width: 0;
+        }
+
+        .chart-card:hover {
+            border-color: #38bdf8;
+        }
+
+        .chart-card h3 {
+            color: #38bdf8;
+            font-size: 21px;
+            margin-bottom: 22px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* ERROR MESSAGE */
+
+        .error {
+            color: #fca5a5;
+            background: #4c1d24;
+            border: 1px solid #ef4444;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-top: 22px;
+            line-height: 1.5;
+        }
+
+        /* BACK BUTTON */
+
+        .back {
+            display: inline-block;
+            margin-top: 28px;
+            padding: 13px 23px;
+            background: #38bdf8;
+            color: #081426;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 800px) {
+            .charts {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 21px;
+            }
+
+            .chart-card {
+                padding: 18px;
+            }
+
+            .chart-card h3 {
+                font-size: 19px;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <p class="header-label">
+            SMART PARKING MANAGEMENT SYSTEM
+        </p>
+
+        <h1>CHARTS & ANALYTICS</h1>
+
+        <p class="subtitle">
+            Parking performance, vehicle statistics and revenue analysis.
+        </p>
+
+    </div>
+
+    <!-- SUMMARY SECTION -->
+
+    <h2 class="section-title">
+        Parking Overview
+    </h2>
+
+    <div class="summary">
+
+        <div class="card">
+
+            <h3>Total Vehicles</h3>
+
+            <div class="value">
+                {{ total_vehicles }}
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Currently Parked</h3>
+
+            <div class="value">
+                {{ currently_parked }}
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Total Parking Revenue</h3>
+
+            <div class="value">
+                ₹{{ "%.2f"|format(total_revenue) }}
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Pending Payments</h3>
+
+            <div class="value pending-value">
+                ₹{{ "%.2f"|format(pending_amount) }}
+            </div>
+
+            <p>
+                {{ pending_count }} unpaid vehicles
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- CHART SECTION -->
+
+    <h2 class="section-title">
+        Statistical Analysis
+    </h2>
+
+    <div class="charts">
+
+        <!-- VEHICLE TYPE CHART -->
+
+        <div class="chart-card">
+
+            <h3>Vehicle Type Statistics</h3>
+
+            <div class="chart-container">
+
+                <canvas id="vehicleChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <!-- DAILY REVENUE CHART -->
+
+        <div class="chart-card">
+
+            <h3>Daily Parking Revenue</h3>
+
+            <div class="chart-container">
+
+                <canvas id="dailyChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <!-- MONTHLY REVENUE CHART -->
+
+        <div class="chart-card">
+
+            <h3>Monthly Parking Revenue</h3>
+
+            <div class="chart-container">
+
+                <canvas id="monthlyChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <!-- PARKING SLOT CHART -->
+
+        <div class="chart-card">
+
+            <h3>Parking Slot Usage</h3>
+
+            <div class="chart-container">
+
+                <canvas id="slotChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ERROR MESSAGE -->
+
+    <p id="chartError" class="error"></p>
+
+    <!-- BACK BUTTON -->
+
+    <a href="{{ url_for('admin_dashboard') }}" class="back">
+        ← Back to Admin Dashboard
+    </a>
+
+</div>
+
+<script>
+
+const vehicleLabels = {{ vehicle_stats | map(attribute='vehicle_type') | list | tojson }};
+const vehicleValues = {{ vehicle_stats | map(attribute='total') | list | tojson }};
+
+const dailyLabels = {{ daily_revenue | map(attribute='day') | list | tojson }};
+const dailyValues = {{ daily_revenue | map(attribute='revenue') | list | tojson }};
+
+const monthlyLabels = {{ monthly_revenue | map(attribute='month') | list | tojson }};
+const monthlyValues = {{ monthly_revenue | map(attribute='revenue') | list | tojson }};
+
+const slotLabels = {{ slot_stats | map(attribute='status') | list | tojson }};
+const slotValues = {{ slot_stats | map(attribute='total') | list | tojson }};
+
+function showCharts() {
+
+    if (typeof Chart === 'undefined') {
+
+        document.getElementById('chartError').textContent =
+            'Chart library did not load. Check internet connection and refresh.';
+
+        return;
+    }
+
+    Chart.defaults.color = '#CBD5E1';
+
+    Chart.defaults.font.family = '"Times New Roman", serif';
+
+    new Chart(document.getElementById('vehicleChart'), {
+
+        type: 'bar',
+
+        data: {
+
+            labels: vehicleLabels,
+
+            datasets: [{
+
+                label: 'Vehicles',
+
+                data: vehicleValues,
+
+                backgroundColor: '#0EA5E9',
+
+                borderRadius: 6
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            scales: {
+
+                y: {
+                    beginAtZero: true
+                }
+
+            }
+
+        }
+
+    });
+
+    new Chart(document.getElementById('dailyChart'), {
+
+        type: 'line',
+
+        data: {
+
+            labels: dailyLabels,
+
+            datasets: [{
+
+                label: 'Daily Revenue (₹)',
+
+                data: dailyValues,
+
+                borderColor: '#38BDF8',
+
+                backgroundColor: 'rgba(14, 165, 233, 0.20)',
+
+                fill: true,
+
+                tension: 0.3,
+
+                pointRadius: 4,
+
+                pointHoverRadius: 6
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            scales: {
+
+                y: {
+                    beginAtZero: true
+                }
+
+            }
+
+        }
+
+    });
+
+    new Chart(document.getElementById('monthlyChart'), {
+
+        type: 'bar',
+
+        data: {
+
+            labels: monthlyLabels,
+
+            datasets: [{
+
+                label: 'Monthly Revenue (₹)',
+
+                data: monthlyValues,
+
+                backgroundColor: '#A78BFA',
+
+                borderRadius: 6
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            scales: {
+
+                y: {
+                    beginAtZero: true
+                }
+
+            }
+
+        }
+
+    });
+
+    new Chart(document.getElementById('slotChart'), {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: slotLabels,
+
+            datasets: [{
+
+                label: 'Parking Slots',
+
+                data: slotValues,
+
+                backgroundColor: ['#22C55E', '#EF4444'],
+
+                borderColor: '#14263e',
+
+                borderWidth: 3
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    position: 'bottom',
+
+                    labels: {
+                        padding: 20
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+}
+
+showCharts();
+
+</script>
+
+</body>
+</html>

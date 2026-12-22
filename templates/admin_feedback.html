@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Feedback | Smart Parking</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Times New Roman", serif;
+            background: #081426;
+            color: #F8FAFC;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: #14263E;
+            border: 1px solid #263E59;
+            border-radius: 15px;
+            padding: 28px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #38BDF8;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #CBD5E1;
+            font-size: 16px;
+        }
+
+        .section-title {
+            font-size: 21px;
+            margin-bottom: 18px;
+        }
+
+        .feedback-card {
+            background: #14263E;
+            border: 1px solid #263E59;
+            border-radius: 13px;
+            padding: 23px;
+            margin-bottom: 18px;
+            transition: 0.3s;
+        }
+
+        .feedback-card:hover {
+            border-color: #38BDF8;
+            transform: translateY(-2px);
+        }
+
+        .customer-name {
+            color: #38BDF8;
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .vehicle {
+            color: #CBD5E1;
+            margin-bottom: 14px;
+            font-size: 16px;
+        }
+
+        .rating {
+            color: #FACC15;
+            font-size: 23px;
+            letter-spacing: 3px;
+            margin-bottom: 17px;
+        }
+
+        .comments {
+            background: #0F1E33;
+            border-left: 4px solid #38BDF8;
+            padding: 16px;
+            border-radius: 7px;
+            color: #CBD5E1;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .comments strong {
+            display: block;
+            color: #38BDF8;
+            margin-bottom: 7px;
+        }
+
+        .date {
+            color: #94A3B8;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        .empty {
+            background: #14263E;
+            border: 1px dashed #38BDF8;
+            border-radius: 13px;
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        .empty h3 {
+            color: #38BDF8;
+            font-size: 23px;
+            margin-bottom: 10px;
+        }
+
+        .empty p {
+            color: #CBD5E1;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 22px;
+            background: #0284C7;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #0EA5E9;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
+
+            .feedback-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Customer Feedback</h1>
+        <p>Smart Parking System | Customer Reviews & Ratings</p>
+    </div>
+
+    <h2 class="section-title">Submitted Feedback</h2>
+
+    {% if feedbacks %}
+
+        {% for item in feedbacks %}
+
+        <div class="feedback-card">
+
+            <h3 class="customer-name">
+                {{ item['customer_name'] }}
+            </h3>
+
+            <p class="vehicle">
+                <strong>Vehicle Number:</strong>
+                {{ item['vehicle_number'] }}
+            </p>
+
+            <div class="rating">
+                {% for star in range(item['rating']) %}
+                    ★
+                {% endfor %}
+                {% for star in range(5 - item['rating']) %}
+                    ☆
+                {% endfor %}
+            </div>
+
+            <div class="comments">
+                <strong>Customer Comments</strong>
+                {{ item['comments'] or 'No comments provided.' }}
+            </div>
+
+            <p class="date">
+                Date & Time: {{ item['feedback_time'] }}
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No Feedback Available</h3>
+            <p>Customer feedback will appear here.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('admin_dashboard') }}" class="back-btn">
+        ← Back to Admin Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

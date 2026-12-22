@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Login | Smart Parking</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Times New Roman", serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #081426;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 460px;
+            background: #14263e;
+            padding: 42px 38px;
+            border-radius: 16px;
+            border: 1px solid #29435f;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.35);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 12px;
+            color: #38bdf8;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            color: #38bdf8;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 17px;
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 22px;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            font-size: 17px;
+            font-weight: bold;
+            color: #e2e8f0;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 23px;
+            background: #081426;
+            border: 1px solid #3b526d;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56,189,248,0.12);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        .forgot-password {
+            display: block;
+            text-align: right;
+            margin-top: -10px;
+            margin-bottom: 24px;
+            color: #7dd3fc;
+            font-size: 15px;
+            text-decoration: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 19px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #38bdf8;
+            color: #081426;
+            transform: translateY(-2px);
+        }
+
+        .message {
+            text-align: center;
+            color: #fca5a5;
+            background: rgba(127,29,29,0.2);
+            border: 1px solid rgba(248,113,113,0.3);
+            padding: 11px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 15px;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 27px;
+            font-size: 16px;
+            color: #cbd5e1;
+            line-height: 2.3;
+        }
+
+        a {
+            color: #38bdf8;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .divider {
+            height: 1px;
+            background: #29435f;
+            margin: 24px 0 15px;
+        }
+
+        @media(max-width: 480px) {
+            .login-container {
+                padding: 32px 22px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="logo">🅿</div>
+
+    <h1>Welcome Back!</h1>
+
+    <p class="subtitle">
+        Smart Parking Management System
+    </p>
+
+    <div class="divider"></div>
+
+    <h2 class="section-title">User Login</h2>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form action="{{ url_for('login') }}" method="POST">
+
+        <label>Username</label>
+
+        <input
+            type="text"
+            name="username"
+            placeholder="Enter your username"
+            required
+        >
+
+        <label>Password</label>
+
+        <input
+            type="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+        >
+
+        <a href="{{ url_for('forgot_password') }}"
+           class="forgot-password">
+            Forgot Password?
+        </a>
+
+        <button type="submit" class="login-btn">
+            LOGIN TO YOUR ACCOUNT
+        </button>
+
+    </form>
+
+    <div class="links">
+
+        Don't have an account?
+        <a href="{{ url_for('register') }}">Register</a>
+
+        <div class="divider"></div>
+
+        <a href="{{ url_for('home') }}">
+            ← Back to Home
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

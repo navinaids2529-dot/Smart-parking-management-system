@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OTP Verification | Smart Parking</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-family: "Times New Roman", serif;
+            background: #081426;
+            color: #f8fafc;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            padding: 35px;
+            background: #14263e;
+            border: 1px solid #263e59;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0c3554;
+            border: 1px solid #38bdf8;
+            border-radius: 50%;
+            font-size: 30px;
+        }
+
+        h2 {
+            color: #38bdf8;
+            font-size: 29px;
+            margin-bottom: 14px;
+        }
+
+        .description {
+            color: #cbd5e1;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 22px;
+        }
+
+        .messages {
+            color: #facc15;
+            background: rgba(250, 204, 21, 0.1);
+            border: 1px solid rgba(250, 204, 21, 0.3);
+            padding: 11px;
+            border-radius: 7px;
+            margin-bottom: 12px;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            outline: none;
+            background: #081426;
+            color: #f8fafc;
+            text-align: center;
+            font-family: "Times New Roman", serif;
+            font-size: 22px;
+            letter-spacing: 8px;
+            transition: 0.3s;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+            font-size: 15px;
+            letter-spacing: 1px;
+        }
+
+        input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 22px;
+            border: none;
+            border-radius: 8px;
+            background: #38bdf8;
+            color: #081426;
+            font-family: "Times New Roman", serif;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+
+            h2 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="logo">🔐</div>
+
+        <h2>OTP Verification</h2>
+
+        <p class="description">
+            Enter the 6-digit OTP sent to your registered email address.
+        </p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="messages">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <input
+                type="text"
+                name="otp"
+                placeholder="Enter OTP"
+                maxlength="6"
+                pattern="[0-9]{6}"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                required
+            >
+
+            <button type="submit">VERIFY OTP</button>
+
+        </form>
+
+    </div>
+
+</body>
+</html>

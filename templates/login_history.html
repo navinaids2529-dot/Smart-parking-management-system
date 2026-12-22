@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login History | Smart Parking Admin</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #081426;
+            color: #f8fafc;
+            font-family: "Times New Roman", serif;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #14263e, #193653);
+            border: 1px solid #263e59;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        }
+
+        .header-label {
+            color: #38bdf8;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: #f8fafc;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 17px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: #14263e;
+            padding: 25px;
+            border: 1px solid #263e59;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .table-heading {
+            color: #38bdf8;
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 16px;
+            border-bottom: 1px solid #334155;
+            text-align: left;
+        }
+
+        th {
+            background: #075985;
+            color: #ffffff;
+            font-size: 16px;
+        }
+
+        td {
+            color: #e2e8f0;
+            font-size: 16px;
+        }
+
+        tbody tr {
+            transition: 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: #1e3a56;
+        }
+
+        td:first-child {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        .username {
+            color: #7dd3fc;
+            font-weight: bold;
+        }
+
+        .email {
+            color: #cbd5e1;
+            overflow-wrap: anywhere;
+        }
+
+        .active-status {
+            display: inline-block;
+            background: #164e63;
+            color: #67e8f9;
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .logout-time {
+            color: #cbd5e1;
+        }
+
+        .empty {
+            text-align: center;
+            color: #cbd5e1;
+            padding: 35px;
+            font-size: 17px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 13px 23px;
+            background: #38bdf8;
+            color: #081426;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .table-container {
+                padding: 15px;
+            }
+
+            th, td {
+                padding: 13px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <p class="header-label">ADMIN MANAGEMENT</p>
+
+        <h1>CUSTOMER LOGIN HISTORY</h1>
+
+        <p class="subtitle">
+            Monitor customer login and logout activities
+        </p>
+
+    </div>
+
+    <div class="table-container">
+
+        <h2 class="table-heading">Login Activity Records</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Serial No.</th>
+                    <th>Username</th>
+                    <th>Email ID</th>
+                    <th>Login Time</th>
+                    <th>Logout Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in history %}
+
+                <tr>
+                    <td>{{ record['id'] }}</td>
+
+                    <td class="username">
+                        {{ record['username'] }}
+                    </td>
+
+                    <td class="email">
+                        {{ record['email'] }}
+                    </td>
+
+                    <td>
+                        {{ record['login_time'] or 'N/A' }}
+                    </td>
+
+                    <td>
+                        {% if record['logout_time'] %}
+                            <span class="logout-time">
+                                {{ record['logout_time'] }}
+                            </span>
+                        {% else %}
+                            <span class="active-status">
+                                Still Logged In
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5" class="empty">
+                        No login history available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="back">
+        ← Back to Admin Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

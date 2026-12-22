@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Search Vehicle | Smart Parking Admin</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #081426;
+            color: #f8fafc;
+            font-family: "Times New Roman", serif;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .header {
+            background: #14263e;
+            border: 1px solid #263e59;
+            padding: 28px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #38bdf8;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 17px;
+        }
+
+        .card {
+            background: #14263e;
+            padding: 28px;
+            margin-top: 22px;
+            border: 1px solid #263e59;
+            border-radius: 14px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        label {
+            display: block;
+            color: #e2e8f0;
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 18px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            outline: none;
+            background: #081426;
+            color: #f8fafc;
+            font-family: "Times New Roman", serif;
+            font-size: 16px;
+            text-transform: uppercase;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+            text-transform: none;
+        }
+
+        input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56,189,248,0.12);
+        }
+
+        button {
+            background: #38bdf8;
+            color: #081426;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: "Times New Roman", serif;
+            font-size: 17px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            margin-top: 22px;
+        }
+
+        .details p {
+            background: #0b1b30;
+            border: 1px solid #263e59;
+            padding: 15px;
+            border-radius: 8px;
+            color: #cbd5e1;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .details strong {
+            color: #38bdf8;
+        }
+
+        .not-found {
+            border-left: 4px solid #f87171;
+        }
+
+        .not-found h3 {
+            color: #f87171;
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        .not-found p {
+            color: #cbd5e1;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 28px;
+            padding: 12px 22px;
+            background: #38bdf8;
+            color: #081426;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .header, .card {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>SEARCH VEHICLE</h1>
+        <p class="subtitle">
+            Search and view vehicle information using its registration number.
+        </p>
+    </div>
+
+    <div class="card">
+
+        <form method="POST">
+
+            <label>Vehicle Number</label>
+
+            <input
+                type="text"
+                name="vehicle_number"
+                placeholder="Enter Vehicle Number"
+                value="{{ searched_number }}"
+                required
+            >
+
+            <button type="submit">SEARCH VEHICLE</button>
+
+        </form>
+
+    </div>
+
+    {% if result %}
+
+    <div class="card">
+
+        <h2 style="color:#38bdf8;">VEHICLE DETAILS</h2>
+
+        <div class="details">
+
+            <p><strong>Vehicle Number:</strong><br>
+                {{ result['vehicle_number'] }}</p>
+
+            <p><strong>Owner Name:</strong><br>
+                {{ result['owner_name'] }}</p>
+
+            <p><strong>Vehicle Type:</strong><br>
+                {{ result['vehicle_type'] }}</p>
+
+            <p><strong>Parking Slot:</strong><br>
+                {{ result['slot_number'] }}</p>
+
+            <p><strong>Entry Time:</strong><br>
+                {{ result['entry_time'] }}</p>
+
+            <p><strong>Exit Time:</strong><br>
+                {{ result['exit_time'] or 'Not Exited' }}</p>
+
+            <p><strong>Parking Fee:</strong><br>
+                ₹{{ result['parking_fee'] }}</p>
+
+            <p><strong>Payment Status:</strong><br>
+                {{ result['payment_status'] }}</p>
+
+            <p><strong>Vehicle Status:</strong><br>
+                {{ result['status'] }}</p>
+
+        </div>
+
+    </div>
+
+    {% elif searched_number %}
+
+    <div class="card not-found">
+        <h3>Vehicle Not Found</h3>
+        <p>No vehicle record found for {{ searched_number }}.</p>
+    </div>
+
+    {% endif %}
+
+    <a class="back" href="{{ url_for('dashboard') }}">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

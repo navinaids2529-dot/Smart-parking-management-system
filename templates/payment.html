@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment | Smart Parking</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Times New Roman", serif;
+        }
+
+        body {
+            background: #081426;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .container {
+            background: #14263e;
+            width: 100%;
+            max-width: 480px;
+            padding: 35px;
+            border-radius: 15px;
+            border: 1px solid #29415e;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .icon {
+            width: 75px;
+            height: 75px;
+            background: #203c59;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 38px;
+            margin: 0 auto 18px;
+        }
+
+        h2 {
+            color: #38bdf8;
+            font-size: 29px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+
+        h3 {
+            color: #7dd3fc;
+            font-size: 20px;
+            margin: 22px 0 12px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 7px;
+            border: 1px solid #475569;
+            background: #081426;
+            color: #f8fafc;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56,189,248,0.15);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        select option {
+            background: #14263e;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 7px;
+            background: #38bdf8;
+            color: #081426;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        .amount-box {
+            background: #203c59;
+            border: 1px solid #38bdf8;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .amount-label {
+            color: #cbd5e1;
+            font-size: 17px;
+        }
+
+        .amount {
+            color: #4ade80;
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .qr-section {
+            background: #203c59;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .qr {
+            background: white;
+            padding: 12px;
+            width: 220px;
+            max-width: 100%;
+            margin: 15px auto;
+            border-radius: 10px;
+        }
+
+        .qr img {
+            width: 100%;
+            display: block;
+        }
+
+        .qr-section p {
+            color: #cbd5e1;
+            font-size: 15px;
+        }
+
+        .message {
+            background: #203c59;
+            color: #fbbf24;
+            border-left: 4px solid #fbbf24;
+            padding: 13px;
+            border-radius: 7px;
+            margin: 15px 0;
+            font-size: 16px;
+            text-align: left;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #38bdf8;
+            margin-top: 25px;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            color: #7dd3fc;
+            text-decoration: underline;
+        }
+
+        .footer-text {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="icon">💳</div>
+
+    <h2>Smart Parking Payment</h2>
+
+    <p class="subtitle">
+        Secure and convenient parking payment
+    </p>
+
+    <!-- Payment Message -->
+    {% if message %}
+        <div class="message">{{ message }}</div>
+    {% endif %}
+
+    <!-- Vehicle Search Form -->
+    <form method="POST">
+
+        <input
+            type="text"
+            name="vehicle_number"
+            placeholder="Enter Vehicle Number"
+            value="{{ vehicle_number }}"
+            required
+        >
+
+        <button type="submit" name="action" value="search">
+            SEARCH VEHICLE
+        </button>
+
+    </form>
+
+    <!-- Payment Details -->
+    {% if amount > 0 %}
+
+        <div class="amount-box">
+
+            <div class="amount-label">
+                Pending Parking Fee
+            </div>
+
+            <div class="amount">
+                ₹{{ "%.2f"|format(amount) }}
+            </div>
+
+        </div>
+
+        <!-- UPI QR Code -->
+        {% if qr_image %}
+
+            <div class="qr-section">
+
+                <h3>Scan UPI QR</h3>
+
+                <div class="qr">
+
+                    <img
+                        src="data:image/png;base64,{{ qr_image }}"
+                        alt="UPI Payment QR"
+                    >
+
+                </div>
+
+                <p>Scan using your UPI app.</p>
+
+            </div>
+
+        {% endif %}
+
+        <!-- Payment Submission -->
+        <h3>Select Payment Method</h3>
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="vehicle_number"
+                value="{{ vehicle_number }}"
+            >
+
+            <select name="payment_mode" required>
+
+                <option value="">
+                    Select Payment Method
+                </option>
+
+                <option value="Cash">Cash</option>
+
+                <option value="Credit Card">
+                    Credit Card
+                </option>
+
+                <option value="Debit Card">
+                    Debit Card
+                </option>
+
+                <option value="UPI QR">
+                    UPI QR
+                </option>
+
+            </select>
+
+            <button type="submit" name="action" value="submit">
+                SUBMIT PAYMENT
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    <a href="{{ url_for('dashboard') }}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <p class="footer-text">
+        Smart Parking System | Secure Payment Management
+    </p>
+
+</div>
+
+<!-- Smart Parking Voice System -->
+<script src="{{ url_for('static', filename='voice.js') }}"></script>
+
+{% if message and 'payment submitted successfully' in message|lower %}
+<script>
+    window.addEventListener("load", function () {
+        speak("Payment completed successfully. Waiting for admin verification.");
+    });
+</script>
+{% endif %}
+
+</body>
+</html>

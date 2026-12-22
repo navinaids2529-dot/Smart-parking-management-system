@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Search History | Smart Parking Admin</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #081426;
+            color: #f8fafc;
+            font-family: "Times New Roman", serif;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #14263e, #193653);
+            border: 1px solid #263e59;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        }
+
+        .header-label {
+            color: #38bdf8;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: #f8fafc;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 17px;
+        }
+
+        .card {
+            background: #14263e;
+            padding: 25px;
+            border: 1px solid #263e59;
+            border-radius: 16px;
+            overflow-x: auto;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .table-heading {
+            color: #38bdf8;
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 17px 16px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            background: #075985;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        td {
+            color: #e2e8f0;
+            font-size: 16px;
+        }
+
+        tbody tr {
+            transition: 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: #1e3a56;
+        }
+
+        td:first-child {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        .vehicle-number {
+            color: #7dd3fc;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 55px 20px;
+        }
+
+        .empty-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .empty h3 {
+            color: #38bdf8;
+            font-size: 23px;
+            margin-bottom: 10px;
+        }
+
+        .empty p {
+            color: #cbd5e1;
+            font-size: 16px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 13px 23px;
+            background: #38bdf8;
+            color: #081426;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            th, td {
+                padding: 13px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <p class="header-label">ADMIN MANAGEMENT</p>
+
+        <h1>SEARCH HISTORY</h1>
+
+        <p class="subtitle">
+            Customer Vehicle Search Records
+        </p>
+    </div>
+
+    <div class="card">
+
+        <h2 class="table-heading">Customer Search Records</h2>
+
+        {% if history %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer Name</th>
+                    <th>Vehicle Number</th>
+                    <th>Search Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item['id'] }}</td>
+
+                    <td>{{ item['customer_name'] }}</td>
+
+                    <td class="vehicle-number">
+                        {{ item['search_vehicle_number'] }}
+                    </td>
+
+                    <td>{{ item['search_time'] or 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <div class="empty">
+            <div class="empty-icon">📋</div>
+
+            <h3>No Search History Available</h3>
+
+            <p>Customer search records will appear here.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <a class="back" href="{{ url_for('admin_dashboard') }}">
+        ← Back to Admin Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

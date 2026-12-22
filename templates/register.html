@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Registration | Smart Parking</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Times New Roman", serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #081426;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 500px;
+            background: #14263e;
+            padding: 38px;
+            border: 1px solid #29435f;
+            border-radius: 16px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.35);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 45px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #38bdf8;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #29435f;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 19px;
+            border: 1px solid #3b526d;
+            border-radius: 8px;
+            background: #081426;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56,189,248,0.12);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 19px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #38bdf8;
+            color: #081426;
+            transform: translateY(-2px);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 22px;
+            color: #cbd5e1;
+            font-size: 16px;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            color: #fca5a5;
+            background: rgba(127,29,29,0.2);
+            border: 1px solid rgba(248,113,113,0.3);
+            text-align: center;
+            padding: 11px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        @media(max-width: 480px) {
+            .register-container {
+                padding: 28px 22px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-container">
+
+    <div class="logo">🅿</div>
+
+    <h1>Create Account</h1>
+
+    <p class="subtitle">
+        Smart Parking Management System
+    </p>
+
+    <div class="divider"></div>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form action="{{ url_for('register') }}" method="POST">
+
+        <label>Full Name</label>
+        <input type="text" name="name"
+               placeholder="Enter your full name" required>
+
+        <label>Email Address</label>
+        <input type="email" name="email"
+               placeholder="Enter your email" required>
+
+        <label>Username</label>
+        <input type="text" name="username"
+               placeholder="Choose a username"
+               minlength="3" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               placeholder="Create a password"
+               minlength="8" required>
+
+        <label>Confirm Password</label>
+        <input type="password" name="confirm_password"
+               placeholder="Confirm your password"
+               minlength="8" required>
+
+        <button type="submit" class="submit-btn">
+            CREATE ACCOUNT
+        </button>
+
+    </form>
+
+    <div class="divider" style="margin-top:25px;"></div>
+
+    <div class="login-link">
+        Already have an account?
+        <a href="{{ url_for('login') }}">Login</a>
+    </div>
+
+    <div class="login-link">
+        <a href="{{ url_for('home') }}">← Back to Home</a>
+    </div>
+
+</div>
+
+<!-- Smart Parking Voice System -->
+<script src="{{ url_for('static', filename='voice.js') }}"></script>
+
+<script>
+    window.addEventListener("load", function () {
+        const messages = document.querySelectorAll(".message");
+
+        messages.forEach(function (msg) {
+            if (msg.textContent.toLowerCase().includes("registration successful")) {
+                speak("Registration successful. Please login.");
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

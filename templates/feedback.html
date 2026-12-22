@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Feedback | Smart Parking</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Times New Roman", serif;
+        }
+
+        body {
+            background: #081426;
+            color: #f8fafc;
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        .feedback-card {
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 38px;
+            background: #14263e;
+            border: 1px solid #29415e;
+            border-radius: 15px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+
+        .icon {
+            width: 75px;
+            height: 75px;
+            background: #203c59;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 38px;
+            margin: 0 auto 18px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #38bdf8;
+            font-size: 29px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 17px;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin: 19px 0 9px;
+            font-size: 17px;
+            font-weight: bold;
+            color: #e2e8f0;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 14px;
+            background: #081426;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56,189,248,0.15);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Star Rating */
+        .stars {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stars input {
+            display: none;
+        }
+
+        .stars label {
+            font-size: 43px;
+            color: #64748b;
+            cursor: pointer;
+            margin: 0;
+            transition: 0.2s;
+        }
+
+        .stars label:hover,
+        .stars label:hover ~ label,
+        .stars input:checked ~ label {
+            color: #facc15;
+        }
+
+        .stars label:hover {
+            transform: scale(1.12);
+        }
+
+        /* Submit Button */
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 7px;
+            background: #38bdf8;
+            color: #081426;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        /* Flash Messages */
+        .messages {
+            margin-bottom: 18px;
+        }
+
+        .messages p {
+            background: #203c59;
+            color: #fbbf24;
+            border-left: 4px solid #fbbf24;
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 8px;
+            text-align: left;
+            font-size: 16px;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #38bdf8;
+            font-size: 17px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .back:hover {
+            color: #7dd3fc;
+            text-decoration: underline;
+        }
+
+        .footer-text {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 500px) {
+            .feedback-card {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .stars label {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="feedback-card">
+
+    <div class="icon">⭐</div>
+
+    <h1>CUSTOMER FEEDBACK</h1>
+
+    <p class="subtitle">
+        We value your parking experience
+    </p>
+
+    <!-- Flash Messages -->
+    <div class="messages">
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+    </div>
+
+    <!-- Feedback Form -->
+    <form method="POST">
+
+        <label for="customer_name">
+            Customer Name
+        </label>
+
+        <input
+            type="text"
+            id="customer_name"
+            name="customer_name"
+            placeholder="Enter customer name"
+            required
+        >
+
+        <label for="vehicle_number">
+            Vehicle Number
+        </label>
+
+        <input
+            type="text"
+            id="vehicle_number"
+            name="vehicle_number"
+            placeholder="Enter vehicle number"
+            required
+        >
+
+        <label>
+            Rate Your Parking Experience
+        </label>
+
+        <!-- 5 Star Rating -->
+        <div class="stars">
+
+            {% for i in range(5, 0, -1) %}
+
+                <input
+                    type="radio"
+                    id="star{{ i }}"
+                    name="rating"
+                    value="{{ i }}"
+                    required
+                >
+
+                <label for="star{{ i }}">★</label>
+
+            {% endfor %}
+
+        </div>
+
+        <label for="comments">
+            Your Feedback
+        </label>
+
+        <textarea
+            id="comments"
+            name="comments"
+            rows="5"
+            placeholder="Write your feedback here..."
+        ></textarea>
+
+        <button type="submit">
+            SUBMIT FEEDBACK
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('dashboard') }}" class="back">
+        ← Back to Dashboard
+    </a>
+
+    <p class="footer-text">
+        Smart Parking System | Customer Experience Matters
+    </p>
+
+</div>
+
+<!-- Smart Parking Voice System -->
+<script src="{{ url_for('static', filename='voice.js') }}"></script>
+
+</body>
+</html>

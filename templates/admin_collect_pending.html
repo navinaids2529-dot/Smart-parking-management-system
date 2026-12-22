@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Collect Pending Payments | Smart Parking</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #081426;
+            color: #f8fafc;
+            font-family: "Times New Roman", serif;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #14263e, #193653);
+            border: 1px solid #263e59;
+            border-radius: 15px;
+            padding: 28px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .header-label {
+            color: #38bdf8;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: #f8fafc;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 17px;
+            line-height: 1.5;
+        }
+
+        .message {
+            background: #173653;
+            border: 1px solid #38bdf8;
+            color: #e0f2fe;
+            padding: 15px 18px;
+            border-radius: 9px;
+            margin-bottom: 22px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .section-title {
+            color: #38bdf8;
+            font-size: 23px;
+            margin-bottom: 18px;
+        }
+
+        .item {
+            background: #14263e;
+            border: 1px solid #263e59;
+            border-left: 5px solid #f87171;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+            transition: 0.3s;
+        }
+
+        .item:hover {
+            border-color: #38bdf8;
+            transform: translateY(-3px);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .vehicle-title {
+            color: #38bdf8;
+            font-size: 22px;
+        }
+
+        .status {
+            background: #4c1d24;
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .detail-box {
+            background: #1e3a56;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #334e68;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-label {
+            display: block;
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            color: #f8fafc;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .amount-box {
+            background: #123c2a;
+            border: 1px solid #22c55e;
+        }
+
+        .amount-box .detail-label {
+            color: #bbf7d0;
+        }
+
+        .amount-box .detail-value {
+            color: #4ade80;
+            font-size: 24px;
+        }
+
+        .collect-btn {
+            background: #22c55e;
+            color: #081426;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            font-family: "Times New Roman", serif;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .collect-btn:hover {
+            background: #4ade80;
+            transform: translateY(-2px);
+        }
+
+        .warning {
+            background: #4c1d24;
+            color: #fecaca;
+            border: 1px solid #ef4444;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 15px;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .empty {
+            background: #14263e;
+            border: 1px solid #263e59;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            color: #cbd5e1;
+        }
+
+        .empty h3 {
+            color: #38bdf8;
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 13px 22px;
+            background: #38bdf8;
+            color: #081426;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .item {
+                padding: 18px;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            .collect-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- PAGE HEADER -->
+
+    <div class="header">
+
+        <p class="header-label">
+            ADMIN PAYMENT MANAGEMENT
+        </p>
+
+        <h1>COLLECT PENDING PAYMENTS</h1>
+
+        <p class="subtitle">
+            Review unpaid parking records and manage pending cash collections.
+        </p>
+
+    </div>
+
+    <!-- FLASH / MESSAGE -->
+
+    {% if message %}
+
+        <div class="message">
+            {{ message }}
+        </div>
+
+    {% endif %}
+
+    <!-- PENDING VEHICLES -->
+
+    <h2 class="section-title">
+        Pending Payment Records
+    </h2>
+
+    {% if pending_vehicles %}
+
+        {% for vehicle in pending_vehicles %}
+
+            <div class="item">
+
+                <div class="item-header">
+
+                    <h3 class="vehicle-title">
+                        {{ vehicle['vehicle_number'] }}
+                    </h3>
+
+                    <span class="status">
+                        NOT PAID
+                    </span>
+
+                </div>
+
+                <div class="details">
+
+                    <div class="detail-box">
+
+                        <span class="detail-label">
+                            Owner Name
+                        </span>
+
+                        <span class="detail-value">
+                            {{ vehicle['owner_name'] }}
+                        </span>
+
+                    </div>
+
+                    <div class="detail-box">
+
+                        <span class="detail-label">
+                            Customer ID
+                        </span>
+
+                        <span class="detail-value">
+                            {{ vehicle['user_id'] if vehicle['user_id'] is not none else 'Legacy Record' }}
+                        </span>
+
+                    </div>
+
+                    <div class="detail-box amount-box">
+
+                        <span class="detail-label">
+                            Pending Amount
+                        </span>
+
+                        <span class="detail-value">
+                            ₹{{ "%.2f"|format(vehicle['total_amount'] or 0) }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {% if vehicle['user_id'] is not none %}
+
+                    <form method="POST"
+                          onsubmit="return confirm('Confirm that cash has actually been collected?');">
+
+                        <input
+                            type="hidden"
+                            name="vehicle_number"
+                            value="{{ vehicle['vehicle_number'] }}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="user_id"
+                            value="{{ vehicle['user_id'] }}"
+                        >
+
+                        <button type="submit" class="collect-btn">
+                            COLLECT CASH & MARK PAID
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <div class="warning">
+
+                        <strong>Legacy Record</strong>
+
+                        <p>
+                            This is an old vehicle record without Customer ID.
+                            Cash collection is disabled for this record.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+
+            <h3>No Pending Payments</h3>
+
+            <p>
+                There are currently no vehicles with unsubmitted pending payments.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <!-- BACK BUTTON -->
+
+    <a href="{{ url_for('admin_dashboard') }}" class="back">
+        ← Back to Admin Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>
