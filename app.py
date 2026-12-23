@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sqlite3
 from datetime import datetime
 import io
@@ -658,6 +658,14 @@ def check_database():
         print("\nDATABASE LOCATION:")
         print(DB_FILE)
 
+        # Check total registered users
+        user_count = conn.execute(
+            "SELECT COUNT(*) FROM users"
+        ).fetchone()[0]
+
+        print("\nUSER COUNT:", user_count)
+
+        # List all database tables
         tables = conn.execute("""
             SELECT name
             FROM sqlite_master
@@ -676,6 +684,7 @@ def check_database():
             ).fetchall()
 
             for column in columns:
+
                 print(
                     column["name"],
                     column["type"]
@@ -684,6 +693,7 @@ def check_database():
         print("\nDATABASE CHECK COMPLETED")
 
     finally:
+
         conn.close()
 
 
