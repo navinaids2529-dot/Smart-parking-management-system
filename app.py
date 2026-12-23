@@ -14,7 +14,6 @@ from email.message import EmailMessage
 import threading
 import traceback
 from dotenv import load_dotenv
-load_dotenv()
 from flask import send_file
 
 from reportlab.lib import colors
@@ -41,6 +40,17 @@ from werkzeug.security import (
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# =====================================================
+# ENVIRONMENT AND DATABASE CONFIGURATION
+# =====================================================
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Load .env file from the same folder as app.py
+ENV_FILE = os.path.join(BASE_DIR, ".env")
+load_dotenv(dotenv_path=ENV_FILE)
+
+# Database location
 DB_FILE = os.path.join(BASE_DIR, "parking.db")
 
 
@@ -53,11 +63,16 @@ app = Flask(
     template_folder=os.path.join(BASE_DIR, "templates")
 )
 
+# Load secret key from environment
 app.secret_key = os.environ.get("FLASK_SECRET_KEY")
 
 if not app.secret_key:
-    raise RuntimeError("FLASK_SECRET_KEY is not set")
+    raise RuntimeError(
+        "FLASK_SECRET_KEY is not set. Please check your .env file."
+    )
 
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -68,11 +83,6 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 # =====================================================
 
 def get_db():
-
-    if not os.path.exists(DB_FILE):
-        raise FileNotFoundError(
-            f"Database not found: {DB_FILE}"
-        )
 
     conn = sqlite3.connect(DB_FILE)
     conn.row_factory = sqlite3.Row
@@ -4130,6 +4140,10 @@ def internal_server_error(error):
 
 if __name__ == "__main__":
 
+# =====================================================
+# DATABASE INITIALIZATION
+# =====================================================
+
     try:
 
         create_table()
@@ -4138,7 +4152,26 @@ if __name__ == "__main__":
 
         check_database()
 
-        # Start automatic database backup
+        app.logger.info(
+            "SMART PARKING DATABASE INITIALIZED SUCCESSFULLY"
+        )
+
+    except Exception:
+
+        app.logger.exception(
+            "SMART PARKING DATABASE INITIALIZATION FAILED"
+        )
+
+        raise
+
+
+    # =====================================================
+    # RUN APPLICATION
+    # =====================================================
+
+    if __name__ == "__main__":
+
+        # Start automatic database backup locally
         start_automatic_backup()
 
         print("\nSMART PARKING SERVER STARTING...")
@@ -4148,11 +4181,3 @@ if __name__ == "__main__":
             host="127.0.0.1",
             port=5000
         )
-
-    except Exception as e:
-
-        app.logger.exception(
-            "Smart Parking Application Error"
-        )
-
-        print("\nAPPLICATION ERROR:", e)
