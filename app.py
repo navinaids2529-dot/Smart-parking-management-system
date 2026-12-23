@@ -783,6 +783,7 @@ def register():
     return render_template("register.html")
 
 
+
 # =====================================================
 # FORGOT PASSWORD - SEND OTP
 # =====================================================
@@ -819,6 +820,49 @@ def forgot_password():
                 LIMIT 1
             """, (username, email)).fetchone()
 
+            # =========================================
+            # FORGOT PASSWORD DIAGNOSTIC LOGGING
+            # =========================================
+
+            if not user:
+
+                username_check = conn.execute("""
+                    SELECT email
+                    FROM users
+                    WHERE LOWER(TRIM(username)) = LOWER(TRIM(?))
+                    LIMIT 1
+                """, (username,)).fetchone()
+
+                if username_check:
+
+                    stored_email = (
+                        username_check["email"] or ""
+                    ).strip().lower()
+
+                    app.logger.warning(
+                        "FORGOT PASSWORD DEBUG: "
+                        "Username found, email match=%s",
+                        stored_email == email
+                    )
+
+                else:
+
+                    app.logger.warning(
+                        "FORGOT PASSWORD DEBUG: "
+                        "Username not found in database"
+                    )
+
+            else:
+
+                app.logger.info(
+                    "FORGOT PASSWORD DEBUG: "
+                    "Username and email matched successfully"
+                )
+
+            # =========================================
+            # SEND OTP
+            # =========================================
+
             if user:
 
                 otp = str(
@@ -833,7 +877,10 @@ def forgot_password():
 
                 try:
 
-                    send_reset_otp_email(user["email"], otp)
+                    send_reset_otp_email(
+                        user["email"],
+                        otp
+                    )
 
                     conn.execute("""
                         INSERT OR REPLACE INTO password_reset_otps (
@@ -884,6 +931,7 @@ def forgot_password():
             conn.close()
 
     return render_template("forgot_password.html")
+
 # =====================================================
 # VERIFY OTP
 # =====================================================
