@@ -788,6 +788,7 @@ def register():
 # FORGOT PASSWORD - SEND OTP
 # =====================================================
 
+
 @app.route("/forgot-password", methods=["GET", "POST"])
 def forgot_password():
 
@@ -811,7 +812,7 @@ def forgot_password():
 
         try:
 
-            # Match BOTH username and email
+            # Match username and registered email
             user = conn.execute("""
                 SELECT id, email
                 FROM users
@@ -820,10 +821,7 @@ def forgot_password():
                 LIMIT 1
             """, (username, email)).fetchone()
 
-            # =========================================
-            # FORGOT PASSWORD DIAGNOSTIC LOGGING
-            # =========================================
-
+            # Diagnostic logging
             if not user:
 
                 username_check = conn.execute("""
@@ -859,10 +857,7 @@ def forgot_password():
                     "Username and email matched successfully"
                 )
 
-            # =========================================
-            # SEND OTP
-            # =========================================
-
+            # Send OTP
             if user:
 
                 otp = str(
