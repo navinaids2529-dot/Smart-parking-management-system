@@ -784,10 +784,6 @@ def register():
 
 
 
-# =====================================================
-# FORGOT PASSWORD - SEND OTP
-# =====================================================
-
 
 @app.route("/forgot-password", methods=["GET", "POST"])
 def forgot_password():
@@ -812,120 +808,110 @@ def forgot_password():
 
         try:
 
-            # Match username and registered email
+            # Step 1: Find user using the same username
+            # lookup style used by the login route.
             user = conn.execute("""
-                SELECT id, email
+                SELECT id, username, email
                 FROM users
-                WHERE LOWER(TRIM(username)) = LOWER(TRIM(?))
-                AND LOWER(TRIM(email)) = ?
+                WHERE username = ?
                 LIMIT 1
-            """, (username, email)).fetchone()
+            """, (username,)).fetchone()
 
-            # Diagnostic logging
+            # Step 2: Check registered email separately.
             if not user:
 
-                username_check = conn.execute("""
-                    SELECT email
-                    FROM users
-                    WHERE LOWER(TRIM(username)) = LOWER(TRIM(?))
-                    LIMIT 1
-                """, (username,)).fetchone()
-
-                if username_check:
-
-                    stored_email = (
-                        username_check["email"] or ""
-                    ).strip().lower()
-
-                    app.logger.warning(
-                        "FORGOT PASSWORD DEBUG: "
-                        "Username found, email match=%s",
-                        stored_email == email
-                    )
-
-                else:
-
-                    app.logger.warning(
-                        "FORGOT PASSWORD DEBUG: "
-                        "Username not found in database"
-                    )
-
-            else:
-
-                app.logger.info(
-                    "FORGOT PASSWORD DEBUG: "
-                    "Username and email matched successfully"
+                app.logger.warning(
+                    "FORGOT PASSWORD: Username not found."
                 )
-
-            # Send OTP
-            if user:
-
-                otp = str(
-                    secrets.randbelow(900000) + 100000
-                )
-
-                otp_hash = hmac.new(
-                    app.secret_key.encode(),
-                    otp.encode(),
-                    hashlib.sha256
-                ).hexdigest()
-
-                try:
-
-                    send_reset_otp_email(
-                        user["email"],
-                        otp
-                    )
-
-                    conn.execute("""
-                        INSERT OR REPLACE INTO password_reset_otps (
-                            user_id,
-                            otp_hash,
-                            expires_at,
-                            attempts,
-                            verified_until
-                        )
-                        VALUES (?, ?, ?, 0, 0)
-                    """, (
-                        user["id"],
-                        otp_hash,
-                        int(time.time()) + 300
-                    ))
-
-                    conn.commit()
-
-                    session["reset_user_id"] = user["id"]
-
-                    flash(
-                        "OTP sent if the account details are correct. "
-                        "Check your inbox."
-                    )
-
-                    return redirect(url_for("verify_otp"))
-
-                except Exception:
-
-                    conn.rollback()
-
-                    app.logger.exception(
-                        "OTP email sending failed"
-                    )
-
-                    flash(
-                        "Unable to send OTP. "
-                        "Please check the email configuration."
-                    )
-
-            else:
 
                 flash(
                     "Username or email does not match our records."
+                )
+
+                return redirect(url_for("forgot_password"))
+
+            stored_email = (
+                user["email"] or ""
+            ).strip().lower()
+
+            if stored_email != email:
+
+                app.logger.warning(
+                    "FORGOT PASSWORD: Username found, "
+                    "registered email did not match."
+                )
+
+                flash(
+                    "Username or email does not match our records."
+                )
+
+                return redirect(url_for("forgot_password"))
+
+            app.logger.info(
+                "FORGOT PASSWORD: Username and email matched."
+            )
+
+            # Step 3: Generate OTP
+            otp = str(
+                secrets.randbelow(900000) + 100000
+            )
+
+            otp_hash = hmac.new(
+                app.secret_key.encode(),
+                otp.encode(),
+                hashlib.sha256
+            ).hexdigest()
+
+            try:
+
+                send_reset_otp_email(
+                    user["email"],
+                    otp
+                )
+
+                conn.execute("""
+                    INSERT OR REPLACE INTO password_reset_otps (
+                        user_id,
+                        otp_hash,
+                        expires_at,
+                        attempts,
+                        verified_until
+                    )
+                    VALUES (?, ?, ?, 0, 0)
+                """, (
+                    user["id"],
+                    otp_hash,
+                    int(time.time()) + 300
+                ))
+
+                conn.commit()
+
+                session["reset_user_id"] = user["id"]
+
+                flash(
+                    "OTP sent. Please check your registered email."
+                )
+
+                return redirect(url_for("verify_otp"))
+
+            except Exception:
+
+                conn.rollback()
+
+                app.logger.exception(
+                    "OTP email sending failed"
+                )
+
+                flash(
+                    "Unable to send OTP. "
+                    "Please check the email configuration."
                 )
 
         finally:
             conn.close()
 
     return render_template("forgot_password.html")
+
 
 # =====================================================
 # VERIFY OTP
