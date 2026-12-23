@@ -542,6 +542,109 @@ def create_table():
 
     finally:
         conn.close()
+
+# =====================================================
+# DEFAULT PARKING SLOT INITIALIZATION
+# =====================================================
+
+def initialize_parking_slots():
+
+    slots = {
+        "EV": 2,
+        "Bike": 4,
+        "Car": 4,
+        "Auto": 2,
+        "Lorry": 2,
+        "Scooter": 2
+    }
+
+    conn = get_db()
+
+    try:
+        existing = conn.execute(
+            "SELECT COUNT(*) FROM parking_slots"
+        ).fetchone()[0]
+
+        if existing == 0:
+
+            for vehicle, total in slots.items():
+
+                for i in range(1, total + 1):
+
+                    slot_number = f"{vehicle.upper()}-{i:02d}"
+
+                    conn.execute("""
+                        INSERT OR IGNORE INTO parking_slots
+                        (slot_number, vehicle_type, status)
+                        VALUES (?, ?, 'Available')
+                    """, (slot_number, vehicle))
+
+            conn.commit()
+
+        app.logger.info(
+            "Parking slot initialization checked. Total slots: %s",
+            conn.execute(
+                "SELECT COUNT(*) FROM parking_slots"
+            ).fetchone()[0]
+        )
+
+    except Exception:
+        conn.rollback()
+        app.logger.exception("Parking slot initialization failed")
+        raise
+
+    finally:
+        conn.close()
+
+
+# =====================================================
+# DEFAULT ADMIN INITIALIZATION
+# =====================================================
+
+def initialize_admin():
+
+    username = os.environ.get("ADMIN_USERNAME", "").strip()
+    password = os.environ.get("ADMIN_PASSWORD", "")
+
+    if not username or not password:
+        app.logger.warning(
+            "Admin initialization skipped: credentials not configured."
+        )
+        return
+
+    conn = get_db()
+
+    try:
+
+        existing = conn.execute("""
+            SELECT id FROM admins
+            WHERE username = ?
+        """, (username,)).fetchone()
+
+        if not existing:
+
+            hashed_password = generate_password_hash(password)
+
+            conn.execute("""
+                INSERT INTO admins (username, password)
+                VALUES (?, ?)
+            """, (username, hashed_password))
+
+            conn.commit()
+
+            app.logger.info("Initial admin account created.")
+
+        else:
+            app.logger.info("Initial admin account already exists.")
+
+    except Exception:
+        conn.rollback()
+        app.logger.exception("Admin initialization failed")
+        raise
+
+    finally:
+        conn.close()
+
 # =====================================================
 # DATABASE STRUCTURE CHECK
 # =====================================================
@@ -4138,15 +4241,15 @@ def internal_server_error(error):
 # RUN APPLICATION
 # =====================================================
 
-# =====================================================
-# DATABASE INITIALIZATION
-# =====================================================
-
 try:
 
     create_table()
 
     create_login_history_table()
+
+    initialize_parking_slots()
+
+    initialize_admin()
 
     check_database()
 
