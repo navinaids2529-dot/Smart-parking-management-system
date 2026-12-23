@@ -4138,46 +4138,44 @@ def internal_server_error(error):
 # RUN APPLICATION
 # =====================================================
 
-if __name__ == "__main__":
-
 # =====================================================
 # DATABASE INITIALIZATION
 # =====================================================
 
-    try:
+try:
 
-        create_table()
+    create_table()
 
-        create_login_history_table()
+    create_login_history_table()
 
-        check_database()
+    check_database()
 
-        app.logger.info(
-            "SMART PARKING DATABASE INITIALIZED SUCCESSFULLY"
-        )
+    app.logger.info(
+        "SMART PARKING DATABASE INITIALIZED SUCCESSFULLY"
+    )
 
-    except Exception:
+except Exception:
 
-        app.logger.exception(
-            "SMART PARKING DATABASE INITIALIZATION FAILED"
-        )
+    app.logger.exception(
+        "SMART PARKING DATABASE INITIALIZATION FAILED"
+    )
 
-        raise
+    raise
 
 
-    # =====================================================
-    # RUN APPLICATION
-    # =====================================================
+# =====================================================
+# RUN APPLICATION
+# =====================================================
 
-    if __name__ == "__main__":
+if __name__ == "__main__":
 
-        # Start automatic database backup locally
-        start_automatic_backup()
+    # Start automatic database backup locally
+    start_automatic_backup()
 
-        print("\nSMART PARKING SERVER STARTING...")
+    print("\nSMART PARKING SERVER STARTING...")
 
-        app.run(
-            debug=False,
-            host="127.0.0.1",
-            port=5000
-        )
+    app.run(
+        debug=False,
+        host="127.0.0.1",
+        port=5000
+    )
