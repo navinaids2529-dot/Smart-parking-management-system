@@ -25,7 +25,9 @@ from psycopg import sql
 
 
 BASE_DIR = Path(__file__).resolve().parent
-SQLITE_FILE = Path(os.environ.get("SQLITE_DB_FILE", BASE_DIR / "parking.db"))
+DEFAULT_BACKUP = BASE_DIR / "backups" / "parking_before_postgresql.db"
+DEFAULT_SQLITE = DEFAULT_BACKUP if DEFAULT_BACKUP.is_file() else BASE_DIR / "parking.db"
+SQLITE_FILE = Path(os.environ.get("SQLITE_DB_FILE", DEFAULT_SQLITE))
 SCHEMA_FILE = BASE_DIR / "postgres_schema.sql"
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
