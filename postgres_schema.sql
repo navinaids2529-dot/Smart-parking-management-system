@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS login_history (
     user_id BIGINT NOT NULL REFERENCES users(id),
     username TEXT NOT NULL,
     email TEXT NOT NULL,
-    login_time TEXT DEFAULT CURRENT_TIMESTAMP,
+    login_time TEXT DEFAULT (CURRENT_TIMESTAMP::TEXT),
     logout_time TEXT
 );
 
