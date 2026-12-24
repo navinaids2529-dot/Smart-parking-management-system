@@ -85,7 +85,7 @@ def _postgres_sql(statement):
     query = re.sub(r"\bINSERT\s+OR\s+REPLACE\s+INTO\b", "INSERT INTO", query, flags=re.I)
 
     query = _replace_qmarks(query)
-    query = re.sub(r"\\bCURRENT_TIMESTAMP\\b", "CURRENT_TIMESTAMP::TEXT", query, flags=re.I)
+    query = re.sub(r"\bCURRENT_TIMESTAMP\b", "CURRENT_TIMESTAMP::TEXT", query, flags=re.I)
 
     if ignore and not re.search(r"\bON\s+CONFLICT\b", query, re.I):
         query = query.rstrip().rstrip(";") + " ON CONFLICT DO NOTHING"
