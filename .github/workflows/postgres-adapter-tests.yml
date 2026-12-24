@@ -11,6 +11,22 @@ on:
 jobs:
   adapter-tests:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: smartparking
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: smartparking_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U smartparking -d smartparking_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgresql://smartparking:test-only-password@localhost:5432/smartparking_test
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -26,5 +42,5 @@ jobs:
       - name: Compile Python files
         run: python -m compileall -q app.py database.py migrate_sqlite_to_postgres.py tests
 
-      - name: Run database adapter tests
+      - name: Run SQL translation and live PostgreSQL tests
         run: python -m unittest discover -s tests -v
