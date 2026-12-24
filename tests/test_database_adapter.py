@@ -158,6 +158,28 @@ class PostgreSQLLiveIntegrationTests(unittest.TestCase):
         self.assertEqual(otp["attempts"], 1)
         self.db.commit()
 
+    def test_daily_and_monthly_payment_reports_execute(self):
+        self.db.execute(
+            "INSERT INTO payments "
+            "(vehicle_number, amount, payment_mode, payment_status, payment_time) "
+            "VALUES (?, ?, ?, ?, ?)",
+            ("TN01TEST", 25.0, "Cash", "PAID", "2026-12-24 09:30:00"),
+        )
+        daily = self.db.execute(
+            "SELECT DATE(payment_time) AS day, SUM(amount) AS revenue "
+            "FROM payments WHERE payment_status = 'PAID' "
+            "GROUP BY DATE(payment_time)"
+        ).fetchone()
+        monthly = self.db.execute(
+            "SELECT STRFTIME('%Y-%m', payment_time) AS month, SUM(amount) AS revenue "
+            "FROM payments WHERE payment_status = 'PAID' "
+            "GROUP BY STRFTIME('%Y-%m', payment_time)"
+        ).fetchone()
+        self.assertEqual(str(daily["day"]), "2026-12-24")
+        self.assertEqual(monthly["month"], "2026-12")
+        self.assertEqual(float(monthly["revenue"]), 25.0)
+        self.db.commit()
+
     def test_begin_immediate_uses_transaction_scoped_lock(self):
         second = PostgreSQLConnection(os.environ["TEST_DATABASE_URL"])
         try:
