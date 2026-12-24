@@ -77,6 +77,12 @@ def _postgres_sql(statement):
         return "SELECT LASTVAL() AS last_insert_rowid"
     query = re.sub(r"\bBEGIN\s+IMMEDIATE\b", "BEGIN", query, flags=re.I)
     query = re.sub(r"\bORDER\s+BY\s+rowid\s+DESC\b", "ORDER BY id DESC", query, flags=re.I)
+    query = re.sub(
+        r"STRFTIME\(\s*'%Y-%m'\s*,\s*payment_time\s*\)",
+        "TO_CHAR(TO_TIMESTAMP(payment_time, 'YYYY-MM-DD HH24:MI:SS'), 'YYYY-MM')",
+        query,
+        flags=re.I,
+    )
 
     ignore = bool(re.search(r"\bINSERT\s+OR\s+IGNORE\s+INTO\b", query, re.I))
     query = re.sub(r"\bINSERT\s+OR\s+IGNORE\s+INTO\b", "INSERT INTO", query, flags=re.I)
@@ -138,6 +144,10 @@ class PostgreSQLConnection:
 
     def execute(self, statement, parameters=()):
         original = statement.strip()
+        if re.fullmatch(r"BEGIN\s+IMMEDIATE", original, re.I):
+            # PostgreSQL starts a transaction on the first statement.
+            cursor = self._connection.execute("BEGIN")
+            return PostgreSQLCursor(cursor)
         if re.fullmatch(r"SELECT\s+changes\s*\(\s*\)", original, re.I):
             cursor = self._connection.execute(
                 "SELECT %s AS changes", (self._last_changes,)
