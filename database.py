@@ -83,6 +83,8 @@ def _postgres_sql(statement):
         query,
         flags=re.I,
     )
+    # payment_time is stored as ISO text (YYYY-MM-DD HH:MM:SS).
+    query = re.sub(r"\bDATE\(\s*payment_time\s*\)", "CAST(payment_time AS DATE)", query, flags=re.I)
 
     ignore = bool(re.search(r"\bINSERT\s+OR\s+IGNORE\s+INTO\b", query, re.I))
     query = re.sub(r"\bINSERT\s+OR\s+IGNORE\s+INTO\b", "INSERT INTO", query, flags=re.I)
@@ -145,8 +147,11 @@ class PostgreSQLConnection:
     def execute(self, statement, parameters=()):
         original = statement.strip()
         if re.fullmatch(r"BEGIN\s+IMMEDIATE", original, re.I):
-            # PostgreSQL starts a transaction on the first statement.
-            cursor = self._connection.execute("BEGIN")
+            # Match SQLite's serialized write intent: hold a transaction-scoped
+            # advisory lock until commit/rollback to prevent entry/payment races.
+            cursor = self._connection.execute(
+                "SELECT pg_advisory_xact_lock(731942610)"
+            )
             return PostgreSQLCursor(cursor)
         if re.fullmatch(r"SELECT\s+changes\s*\(\s*\)", original, re.I):
             cursor = self._connection.execute(
