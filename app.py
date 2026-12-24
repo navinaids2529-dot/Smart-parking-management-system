@@ -1,4 +1,7 @@
 ﻿import os
+import json
+import urllib.request
+import urllib.error
 import sqlite3
 from database import connect as connect_database, DB_INTEGRITY_ERRORS
 from datetime import datetime
@@ -288,26 +291,19 @@ def create_login_history_table():
 # SEND PASSWORD RESET OTP EMAIL
 # =====================================================
 
+
 def send_reset_otp_email(receiver_email, otp):
 
-    sender_email = os.environ.get("SMTP_EMAIL")
-    app_password = os.environ.get("SMTP_APP_PASSWORD")
+    resend_api_key = os.environ.get("RESEND_API_KEY")
 
-    if not sender_email or not app_password:
-        raise RuntimeError(
-            "SMTP email settings are missing."
-        )
+    if not resend_api_key:
+        raise RuntimeError("RESEND_API_KEY is missing.")
 
-    message = EmailMessage()
-
-    message["Subject"] = (
-        "Smart Parking - Password Reset OTP"
-    )
-
-    message["From"] = sender_email
-    message["To"] = receiver_email
-
-    message.set_content(f"""
+    payload = {
+        "from": "Smart Parking <onboarding@resend.dev>",
+        "to": [receiver_email],
+        "subject": "Smart Parking - Password Reset OTP",
+        "text": f"""
 Hello,
 
 Your Smart Parking password reset OTP is:
@@ -320,24 +316,32 @@ You have a maximum of 5 verification attempts.
 If you did not request this, please ignore this email.
 
 Smart Parking System
-""")
+"""
+    }
 
-    with smtplib.SMTP(
-        "smtp.gmail.com",
-        587,
-        timeout=20
-    ) as server:
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {resend_api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "SmartParking/1.0"
+        },
+        method="POST"
+    )
 
-        server.ehlo()
-        server.starttls()
-        server.ehlo()
+    try:
+        with urllib.request.urlopen(req, timeout=20) as response:
+            if response.status not in (200, 201):
+                raise RuntimeError("Resend email request failed.")
 
-        server.login(
-            sender_email,
-            app_password.replace(" ", "")
-        )
+    except urllib.error.HTTPError as e:
+        error_body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Resend API error: {e.code} - {error_body}")
 
-        server.send_message(message)
+    except Exception as e:
+        raise RuntimeError(f"Email sending failed: {e}")
+
 
 
 # =====================================================
