@@ -1,0 +1,48 @@
+name: PostgreSQL adapter tests
+
+on:
+  push:
+    branches:
+      - postgres-migration
+  pull_request:
+    branches:
+      - postgres-migration
+
+jobs:
+  adapter-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: smartparking
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: smartparking_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U smartparking -d smartparking_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgresql://smartparking:test-only-password@localhost:5432/smartparking_test
+      DATABASE_URL: postgresql://smartparking:test-only-password@localhost:5432/smartparking_test
+      FLASK_SECRET_KEY: ci-only-not-a-real-secret
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install application dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Compile Python files
+        run: python -m compileall -q app.py database.py migrate_sqlite_to_postgres.py tests
+
+      - name: Run SQL translation and live PostgreSQL tests
+        run: python -m unittest discover -s tests -v

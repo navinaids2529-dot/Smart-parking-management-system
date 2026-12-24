@@ -1,5 +1,6 @@
 ﻿import os
 import sqlite3
+from database import connect as connect_database, DB_INTEGRITY_ERRORS
 from datetime import datetime
 import io
 import base64
@@ -52,6 +53,8 @@ load_dotenv(dotenv_path=ENV_FILE)
 
 # Database location
 DB_FILE = os.path.join(BASE_DIR, "parking.db")
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip() or None
+POSTGRES_SCHEMA_FILE = os.path.join(BASE_DIR, "postgres_schema.sql")
 
 
 # =====================================================
@@ -83,12 +86,7 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 # =====================================================
 
 def get_db():
-
-    conn = sqlite3.connect(DB_FILE)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-
-    return conn
+    return connect_database(DB_FILE, DATABASE_URL)
 # =====================================================
 # AUTOMATIC DATABASE BACKUP
 # =====================================================
@@ -222,6 +220,11 @@ def start_automatic_backup():
 
     global _backup_thread
 
+    # SQLite file backups do not apply to Neon PostgreSQL.
+    if DATABASE_URL:
+        app.logger.info("SQLite automatic backup disabled in PostgreSQL mode.")
+        return
+
     if (
         _backup_thread is not None
         and _backup_thread.is_alive()
@@ -254,6 +257,10 @@ def start_automatic_backup():
 # =====================================================
 
 def create_login_history_table():
+
+    if DATABASE_URL:
+        # login_history is included in postgres_schema.sql.
+        return
 
     conn = get_db()
 
@@ -338,6 +345,25 @@ Smart Parking System
 # =====================================================
 
 def create_table():
+
+    if DATABASE_URL:
+        conn = get_db()
+        try:
+            with open(POSTGRES_SCHEMA_FILE, "r", encoding="utf-8") as schema_file:
+                schema = schema_file.read()
+            for statement in schema.split(";"):
+                statement = statement.strip()
+                if statement:
+                    conn.execute(statement)
+            conn.commit()
+            app.logger.info("PostgreSQL schema checked successfully.")
+        except Exception:
+            conn.rollback()
+            app.logger.exception("PostgreSQL schema initialization failed")
+            raise
+        finally:
+            conn.close()
+        return
 
     conn = get_db()
 
@@ -653,6 +679,35 @@ def check_database():
 
     conn = get_db()
 
+    if DATABASE_URL:
+        try:
+            print("\nDATABASE MODE: PostgreSQL (Neon)")
+            user_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+            print("\nUSER COUNT:", user_count)
+            tables = conn.execute("""
+                SELECT table_name AS name
+                FROM information_schema.tables
+                WHERE table_schema = current_schema()
+                  AND table_type = 'BASE TABLE'
+                ORDER BY table_name
+            """).fetchall()
+            for table in tables:
+                table_name = table["name"]
+                print("\nTABLE:", table_name)
+                columns = conn.execute("""
+                    SELECT column_name AS name, data_type AS type
+                    FROM information_schema.columns
+                    WHERE table_schema = current_schema()
+                      AND table_name = ?
+                    ORDER BY ordinal_position
+                """, (table_name,)).fetchall()
+                for column in columns:
+                    print(column["name"], column["type"])
+            print("\nDATABASE CHECK COMPLETED")
+        finally:
+            conn.close()
+        return
+
     try:
 
         print("\nDATABASE LOCATION:")
@@ -776,7 +831,7 @@ def register():
 
             return redirect(url_for("login"))
 
-        except sqlite3.IntegrityError:
+        except DB_INTEGRITY_ERRORS:
 
             conn.rollback()
             flash("Username already exists.")

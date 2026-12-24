@@ -3,3 +3,4 @@ python-dotenv==1.2.4
 reportlab==5.0.0
 qrcode==8.2
 gunicorn
+psycopg[binary]>=3.2,<4
