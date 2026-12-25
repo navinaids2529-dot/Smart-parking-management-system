@@ -287,43 +287,25 @@ def create_login_history_table():
         conn.close()
 
 
-# =====================================================
-# SEND PASSWORD RESET OTP EMAIL
-# =====================================================
-
 
 def send_reset_otp_email(receiver_email, otp):
 
-    resend_api_key = os.environ.get("RESEND_API_KEY")
+    apps_script_url = os.environ.get("APPS_SCRIPT_URL")
+    apps_script_secret = os.environ.get("APPS_SCRIPT_SECRET")
 
-    if not resend_api_key:
-        raise RuntimeError("RESEND_API_KEY is missing.")
+    if not apps_script_url or not apps_script_secret:
+        raise RuntimeError("Apps Script email configuration is missing.")
 
     payload = {
-        "from": "Smart Parking <onboarding@resend.dev>",
-        "to": [receiver_email],
-        "subject": "Smart Parking - Password Reset OTP",
-        "text": f"""
-Hello,
-
-Your Smart Parking password reset OTP is:
-
-{otp}
-
-This OTP is valid for 5 minutes.
-You have a maximum of 5 verification attempts.
-
-If you did not request this, please ignore this email.
-
-Smart Parking System
-"""
+        "token": apps_script_secret,
+        "email": receiver_email,
+        "otp": str(otp)
     }
 
     req = urllib.request.Request(
-        "https://api.resend.com/emails",
+        apps_script_url,
         data=json.dumps(payload).encode("utf-8"),
         headers={
-            "Authorization": f"Bearer {resend_api_key}",
             "Content-Type": "application/json",
             "User-Agent": "SmartParking/1.0"
         },
@@ -331,16 +313,14 @@ Smart Parking System
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=20) as response:
-            if response.status not in (200, 201):
-                raise RuntimeError("Resend email request failed.")
+        with urllib.request.urlopen(req, timeout=30) as response:
+            result = json.loads(response.read().decode("utf-8"))
 
-    except urllib.error.HTTPError as e:
-        error_body = e.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Resend API error: {e.code} - {error_body}")
+            if not result.get("success"):
+                raise RuntimeError("Apps Script email request was unsuccessful.")
 
-    except Exception as e:
-        raise RuntimeError(f"Email sending failed: {e}")
+    except Exception:
+        raise RuntimeError("Apps Script email sending failed.")
 
 
 
