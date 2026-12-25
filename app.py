@@ -2877,8 +2877,8 @@ def admin_collect_pending():
         pending_vehicles = conn.execute("""
             SELECT
                 user_id,
-                vehicle_number,
-                owner_name,
+                MIN(vehicle_number) AS vehicle_number,
+                MIN(owner_name) AS owner_name,
                 SUM(parking_fee) AS total_amount
             FROM vehicles
             WHERE status = 'Exited'
